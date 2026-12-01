@@ -7,11 +7,16 @@ export default async function CarteleraPage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  // Traemos todos los niños del ranking
+  // 🆕 Traemos los datos necesarios para calcular el ciclo (puntos + premios)
   const { data: ranking } = await supabase
-    .from('ranking_ninos')
-    .select('*')
-    .order('total_estrellas', { ascending: false })
+    .from('ninos')
+    .select(`
+      id, nombres, apellidos, codigo_secreto,
+      puntos_ninos (asistencia, comportamiento, versiculo, semanas (fecha)),
+      premios_ganados (fecha_ganado, entregado)
+    `)
+    .eq('activo', true)
+    .order('nombres', { ascending: true })
 
   return <CarteleraCliente rankingInicial={ranking ?? []} />
 }
