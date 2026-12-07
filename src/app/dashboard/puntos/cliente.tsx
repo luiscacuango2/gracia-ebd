@@ -261,8 +261,8 @@ export default function PuntosCliente({
                 {/* 🆕 Fila superior: Nombre, Estrellas, Botones y QR */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 
-                  {/* Info del niño y QR */}
-                  <div className="flex items-center gap-4">
+                  {/* Info del niño y botones de acción */}
+                  <div className="flex items-center gap-4 flex-wrap">
                     <BotonQR codigoSecreto={nino.codigo_secreto} nombreNino={nino.nombres} />
                     <div>
                       <p className="font-medium text-gray-800 dark:text-gray-100 truncate">

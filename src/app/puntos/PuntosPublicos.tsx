@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { EstrellaPuffy, EstrellaMini } from '@/components/EstrellaPuffy'
+import { useSearchParams } from 'next/navigation'
 
 type Punto = {
   asistencia: boolean
@@ -153,6 +154,20 @@ function calcularTotales(nino: Nino, semanasProgramadas: { fecha: string }[]) {
 }
 
 export default function PuntosPublicos({ ninos, semanas }: { ninos: Nino[], semanas: { fecha: string }[] }) {
+  const searchParams = useSearchParams()
+
+  // 🆕 Efecto para leer el código de la URL al cargar
+  useEffect(() => {
+    const codigoUrl = searchParams.get('codigo')
+    if (codigoUrl && ninos.length > 0) {
+      const nino = ninos.find(n => n.codigo_secreto === codigoUrl)
+      if (nino) {
+        setNinoSeleccionado(nino)
+        setVista('ficha')
+      }
+    }
+  }, [searchParams, ninos])
+
   const [vista, setVista] = useState<'home' | 'maestro' | 'ficha'>('home')
   const [ninoSeleccionado, setNinoSeleccionado] = useState<Nino | null>(null)
   const [animarAnillo, setAnimarAnillo] = useState(false)

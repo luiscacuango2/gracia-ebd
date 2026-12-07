@@ -30,24 +30,19 @@ export function BotonQR({ codigoSecreto, nombreNino }: { codigoSecreto: string, 
     window.open(`${baseUrl}/puntos?codigo=${codigoSecreto}`, '_blank')
   }
 
-  // 🆕 Función para enviar por WhatsApp
   const enviarWhatsApp = () => {
     const baseUrl = getBaseUrl()
     const url = `${baseUrl}/puntos?codigo=${codigoSecreto}`
     
-    // Texto preformateado del mensaje
     const mensaje = `¡Hola! 👋 Te comparto el enlace para que *${nombreNino}* pueda ver sus estrellas de la Escuela Bíblica Dominical. ⭐\n\n👉 ${url}\n\n¡Dios te bendiga! 🙏`
-    
-    // Codificamos el mensaje para que sea válido en la URL
     const mensajeCodificado = encodeURIComponent(mensaje)
     
-    // Abrimos WhatsApp (funciona en web y móvil). Sin número de teléfono específico, permite elegir el contacto.
     window.open(`https://wa.me/?text=${mensajeCodificado}`, '_blank')
   }
 
   return (
     <div className="flex gap-2 flex-wrap">
-      {/* Botón de Ver Puntos */}
+      {/* Botón de Ver Puntos (abre la ficha del niño en la ventana pública) */}
       <button 
         onClick={verPuntos} 
         className="text-sm bg-blue-50 text-blue-600 px-3 py-1 rounded hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50 transition-colors"
@@ -56,7 +51,7 @@ export function BotonQR({ codigoSecreto, nombreNino }: { codigoSecreto: string, 
         👁️ Ver
       </button>
 
-      {/* 🆕 Botón de WhatsApp */}
+      {/* Botón de WhatsApp */}
       <button 
         onClick={enviarWhatsApp} 
         className="text-sm bg-green-50 text-green-600 px-3 py-1 rounded hover:bg-green-100 dark:bg-green-900/30 dark:text-green-300 dark:hover:bg-green-900/50 transition-colors"
