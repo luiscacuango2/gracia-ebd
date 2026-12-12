@@ -51,7 +51,7 @@ export default function BotonAsignarMaestros({
             : 'border-red-600 dark:border-red-400 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20'
         }`}
       >
-        {tieneAsignacion ? '✏️ Modificar maestros' : '👥 Asignar maestros'}
+        {tieneAsignacion ? '✏️ Modificar maestros de forma manual' : '👥 Asignar maestros de forma manual'}
       </button>
 
       <ModalAsignarMaestros

@@ -97,7 +97,7 @@ export default async function EditarSemanaPage({
         {/* Encabezado */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-6">
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2 break-words">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2 wrap-break-word">
               {semana.tema}
             </h1>
             <p className="text-gray-600 dark:text-gray-400 text-sm">
@@ -157,7 +157,7 @@ export default async function EditarSemanaPage({
           </div>
           <div>
             <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
-              Manualidad
+              Manualidad de niños grandes
             </p>
             <p className="text-gray-700 dark:text-gray-300 text-sm whitespace-pre-wrap">
               {semana.manualidad || '—'}
@@ -229,12 +229,12 @@ export default async function EditarSemanaPage({
           href="/dashboard/semanas"
           className="text-red-600 dark:text-red-400 hover:underline text-sm"
         >
-          ← Volver a semanas
+          ← Volver a clases
         </Link>
       </div>
 
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">
-        Editar Semana
+        Editar Clase
       </h1>
       <p className="text-gray-600 dark:text-gray-400 mb-6 sm:mb-8 text-sm sm:text-base">
         {esAdmin

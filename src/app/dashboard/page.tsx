@@ -79,10 +79,10 @@ export default async function DashboardPage() {
           </div>
 
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-5 sm:p-6 border-l-4" style={{ borderColor: '#E31E24' }}>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Semanas programadas</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Clases programadas</p>
             <p className="text-3xl font-bold text-gray-800 dark:text-gray-100 mt-2">{totalSemanas ?? 0}</p>
             <Link href="/dashboard/semanas" className="text-xs text-red-600 dark:text-red-400 hover:underline mt-2 inline-block">
-              Ver semanas →
+              Ver clases →
             </Link>
           </div>
 
@@ -128,33 +128,8 @@ export default async function DashboardPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              <div>
-                <p className="text-xs uppercase text-gray-400 font-medium mb-1">Versículos de estudio</p>
-                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.pasaje_biblico || '—'}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-gray-400 font-medium mb-1">Versículo para memorizar</p>
-                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.versiculo_memorizar || '—'}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase text-gray-400 font-medium mb-1">Manualidad</p>
-                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.manualidad || '—'}</p>
-              </div>
-            </div>
-
-            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3 mb-6">
-              <p className="text-xs uppercase text-yellow-700 dark:text-yellow-400 font-medium mb-1">
-                🧒 Actividad para niños pequeños
-              </p>
-              <p className="text-gray-700 dark:text-gray-300 text-sm">
-                {proximaSemana.actividad_ninos || (
-                  <span className="text-gray-400 italic text-xs">Sin registrar</span>
-                )}
-              </p>
-            </div>
-
-            <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
+            {/* 🆕 MAESTROS ASIGNADOS MOVIDOS AQUÍ, JUSTO DEBAJO DEL TEMA */}
+            <div className="pt-4 border-t border-gray-100 dark:border-gray-700 mb-6">
               <p className="text-xs uppercase text-gray-400 font-medium mb-3">Maestros asignados</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div className="flex items-center gap-2">
@@ -178,12 +153,46 @@ export default async function DashboardPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">🧒</span>
                   <div className="min-w-0">
-                    <p className="text-xs text-gray-500 dark:text-gray-400">Niños</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Niños pequeños</p>
                     <p className="font-medium text-gray-800 dark:text-gray-200 text-sm truncate">
                       {nombreMaestro(asignacionProxima?.maestro_ninos_id)}
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+
+                        {/* 🆕 CONTENIDO EN 2 FILAS DE 2 COLUMNAS SIN RECUADROS AZULES */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              {/* Fila 1 */}
+              <div>
+                <p className="text-xs uppercase text-gray-400 font-medium mb-1">
+                  Versículos de estudio
+                </p>
+                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.pasaje_biblico || '—'}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase text-gray-400 font-medium mb-1">
+                  Versículo para memorizar
+                </p>
+                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.versiculo_memorizar || '—'}</p>
+              </div>
+              {/* Fila 2 */}
+              <div>
+                <p className="text-xs uppercase text-gray-400 font-medium mb-1">
+                  Manualidad niños grandes
+                </p>
+                <p className="text-gray-700 dark:text-gray-300 text-sm">{proximaSemana.manualidad || '—'}</p>
+              </div>
+              <div>
+                <p className="text-xs uppercase text-gray-400 font-medium mb-1">
+                  Actividad para niños pequeños
+                </p>
+                <p className="text-gray-700 dark:text-gray-300 text-sm">
+                  {proximaSemana.actividad_ninos || (
+                    <span className="text-gray-400 italic text-xs">Sin registrar</span>
+                  )}
+                </p>
               </div>
             </div>
           </div>
@@ -234,10 +243,10 @@ export default async function DashboardPage() {
             ? 'Principal'
             : a.maestro_ayudante_id === miId
               ? 'Ayudante'
-              : 'Niños',
+              : 'Niños pequeños',
         pasaje_biblico: s.pasaje_biblico,
         versiculo_memorizar: s.versiculo_memorizar,
-        actividad_ninos: s.actividad_ninos, // ninos actividad
+        actividad_ninos: s.actividad_ninos,
       }
     })
     .filter(Boolean)
@@ -293,7 +302,7 @@ export default async function DashboardPage() {
             <div className="flex items-center gap-2">
               <span className="text-2xl">🧒</span>
               <div className="min-w-0">
-                <p className="text-xs text-gray-500 dark:text-gray-400">Niños</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Niños pequeños</p>
                 <p className="font-medium text-gray-800 dark:text-gray-200 text-sm truncate">
                   {nombreMaestro(asignacionProxima?.maestro_ninos_id)}
                 </p>
@@ -303,7 +312,7 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* 🆕 Mis próximas clases asignadas */}
+      {/* Mis próximas clases asignadas */}
       <div className="mb-6">
         <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3">
           📖 Mis próximas clases ({misClasesFuturas.length})
@@ -356,7 +365,7 @@ export default async function DashboardPage() {
                   </p>
                 )}
 
-                {/* 🆕 Actividad de niños */}
+                {/* Actividad de niños */}
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-2.5">
                   <p className="text-xs uppercase text-yellow-700 dark:text-yellow-400 font-medium mb-0.5">
                     🧒 Actividad para niños pequeños

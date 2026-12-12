@@ -117,6 +117,14 @@ export default function BotonEnviarMaestro({
                 <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-1">
                   📤 Enviar enlaces a maestros
                 </h2>
+
+                {/* 🆕 Punto 14: Burbuja azul con nuevo texto */}
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                  <p className="text-xs text-blue-800 dark:text-blue-300">
+                    Estos enlaces son para que los maestros asignados elaboren la clase sin necesidad de entrar al sistema. No requiere iniciar sesión y solo puede editar lo que le corresponde.
+                  </p>
+                </div>
+
                 <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400 capitalize font-medium">
                   {fechaFormateada}
                 </p>
@@ -139,12 +147,6 @@ export default function BotonEnviarMaestro({
                 </div>
               ) : token ? (
                 <>
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
-                    <p className="text-xs text-blue-800 dark:text-blue-300">
-                      ℹ️ Cada maestro tiene su propio enlace. No requiere iniciar
-                      sesión y solo puede editar lo que le corresponde.
-                    </p>
-                  </div>
 
                   {/* Enlace para Maestro Principal */}
                   <div className="border border-red-200 dark:border-red-700 rounded-lg p-4 bg-red-50/30 dark:bg-red-900/10">
@@ -155,8 +157,7 @@ export default function BotonEnviarMaestro({
                           Enlace para Maestro Principal
                         </p>
                         <p className="text-xs text-gray-600 dark:text-gray-400">
-                          Puede editar tema, versículos, manualidad y actividad
-                          de niños.
+                          Puede editar tema, versículos, manualidad y actividad de niños.
                         </p>
                       </div>
                       {!tienePrincipal && (
@@ -177,22 +178,22 @@ export default function BotonEnviarMaestro({
                           onClick={() =>
                             handleCopiar(enlacePrincipal, 'principal')
                           }
-                          className={`px-3 py-2 rounded-lg font-medium text-xs whitespace-nowrap ${
-                            copiado === 'principal'
+                          className={`px-3 py-2 rounded-lg font-medium text-xs whitespace-nowrap ${copiado === 'principal'
                               ? 'bg-green-600 text-white'
                               : 'bg-gray-800 dark:bg-gray-600 text-white hover:bg-gray-700 dark:hover:bg-gray-500'
-                          }`}
+                            }`}
                         >
                           {copiado === 'principal' ? '✅' : '📋 Copiar'}
                         </button>
+                        {/* 🆕 Punto 14: Agregar palabra "Enviar" al lado del ícono */}
                         <button
                           onClick={() =>
                             handleCompartirWhatsApp(enlacePrincipal, 'principal')
                           }
-                          className="px-3 py-2 rounded-lg text-white text-xs font-medium"
+                          className="px-3 py-2 rounded-lg text-white text-xs font-medium flex items-center gap-1"
                           style={{ backgroundColor: '#25D366' }}
                         >
-                          📱
+                          📱 Enviar
                         </button>
                       </div>
                     </div>
@@ -204,7 +205,7 @@ export default function BotonEnviarMaestro({
                       <span className="text-lg">🧒</span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                          Enlace para Maestro de Niños
+                          Enlace para Maestro de Niños Pequeños
                         </p>
                         <p className="text-xs text-gray-600 dark:text-gray-400">
                           Solo puede registrar la <strong>actividad para niños pequeños</strong>.
@@ -226,22 +227,22 @@ export default function BotonEnviarMaestro({
                       <div className="flex gap-1">
                         <button
                           onClick={() => handleCopiar(enlaceNinos, 'ninos')}
-                          className={`px-3 py-2 rounded-lg font-medium text-xs whitespace-nowrap ${
-                            copiado === 'ninos'
+                          className={`px-3 py-2 rounded-lg font-medium text-xs whitespace-nowrap ${copiado === 'ninos'
                               ? 'bg-green-600 text-white'
                               : 'bg-gray-800 dark:bg-gray-600 text-white hover:bg-gray-700 dark:hover:bg-gray-500'
-                          }`}
+                            }`}
                         >
                           {copiado === 'ninos' ? '✅' : '📋 Copiar'}
                         </button>
+                        {/* 🆕 Punto 14: Agregar palabra "Enviar" al lado del ícono */}
                         <button
                           onClick={() =>
                             handleCompartirWhatsApp(enlaceNinos, 'ninos')
                           }
-                          className="px-3 py-2 rounded-lg text-white text-xs font-medium"
+                          className="px-3 py-2 rounded-lg text-white text-xs font-medium flex items-center gap-1"
                           style={{ backgroundColor: '#25D366' }}
                         >
-                          📱
+                          📱 Enviar
                         </button>
                       </div>
                     </div>

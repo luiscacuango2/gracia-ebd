@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { guardarPuntosSemana } from './acciones'
 import { BotonQR } from './BotonQR'
-import Link from 'next/link'
+import Link from 'next/link' // 🆕
 
 type Semana = {
   id: string
@@ -111,16 +111,39 @@ export default function PuntosCliente({
     return d
   }, [semanaActual])
 
-  const { esSemanaHoy, esProximaSemana } = useMemo(() => {
-    if (!fechaSemana) return { esSemanaHoy: false, esProximaSemana: false }
+  // 🆕 Determinar si la semana es la actual (vigente)
+  const esSemanaActual = useMemo(() => {
+    if (!fechaSemana) return false
     const hoy = new Date()
     hoy.setHours(0, 0, 0, 0)
-    const diff = fechaSemana.getTime() - hoy.getTime()
-    return {
-      esSemanaHoy: diff === 0,
-      esProximaSemana: diff > 0,
-    }
+    // La semana actual va desde el domingo hasta el sábado siguiente
+    const diff = hoy.getTime() - fechaSemana.getTime()
+    const diffDias = diff / (1000 * 3600 * 24)
+    return diffDias >= 0 && diffDias < 7 // 0 = domingo, 6 = sábado
   }, [fechaSemana])
+
+  // 🆕 Determinar si la semana es futura
+  const esSemanaFutura = useMemo(() => {
+    if (!fechaSemana) return false
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+    return fechaSemana.getTime() > hoy.getTime()
+  }, [fechaSemana])
+
+  // 🆕 Determinar si la semana es pasada (dictada)
+  const esSemanaPasada = useMemo(() => {
+    if (!fechaSemana) return false
+    const hoy = new Date()
+    hoy.setHours(0, 0, 0, 0)
+    const diff = hoy.getTime() - fechaSemana.getTime()
+    const diffDias = diff / (1000 * 3600 * 24)
+    return diffDias >= 7 // Si han pasado 7 días o más desde el domingo, ya fue dictada
+  }, [fechaSemana])
+
+  // 🆕 Determinar si la semana pasada tiene al menos un registro de estrellas
+  const tieneRegistros = useMemo(() => {
+    return puntosSemana.length > 0
+  }, [puntosSemana])
 
   const toggleEstrella = (ninoId: string, campo: CampoEstrella) => {
     if (!puedeEditar) return
@@ -170,37 +193,68 @@ export default function PuntosCliente({
     <div>
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
+          {/* 🆕 Punto 19: Cambio de título */}
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">
-            ⭐ Puntos de Niños
+            ⭐ Estrellas
           </h1>
           <p className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">
             Registra las estrellas semanales de: Asistencia, Comportamiento y Versículo.
           </p>
         </div>
 
-        {/* 🆕 Botón para imprimir QRs (solo admin) */}
-        {esAdmin && (
-          <Link
-            href="/dashboard/ninos/imprimir-qr"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium text-sm transition-colors flex items-center gap-2 whitespace-nowrap"
+        <div className="flex flex-wrap gap-2">
+          {/* 🆕 Punto 19: Botón Cartelera Pública */}
+          <a
+            href="/puntos"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 font-medium text-sm transition-colors flex items-center gap-2 whitespace-nowrap"
           >
-            🖨️ Imprimir QRs
-          </Link>
-        )}
+            🏆 Cartelera Pública
+          </a>
+
+          {/* Botón para imprimir QRs (solo admin) */}
+          {esAdmin && (
+            <Link
+              href="/dashboard/ninos/imprimir-qr"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium text-sm transition-colors flex items-center gap-2 whitespace-nowrap"
+            >
+              🖨️ Imprimir QRs
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Selector de semana */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 mb-6">
         <label className="flex text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 items-center gap-2 flex-wrap">
-          📅 Selecciona la semana:
-          {esSemanaHoy && (
+          📅 Selecciona la clase:
+
+          {/* 🔴 ACTUAL */}
+          {esSemanaActual && (
             <span className="text-xs bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 px-2 py-0.5 rounded-full font-bold animate-pulse">
-              🔴 HOY
+              🔴 ACTUAL
             </span>
           )}
-          {esProximaSemana && !esSemanaHoy && (
+
+          {/* 📅 FUTURA */}
+          {esSemanaFutura && (
             <span className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-0.5 rounded-full font-bold">
-              📅 PRÓXIMA
+              📅 FUTURA
+            </span>
+          )}
+
+          {/* ✅ DICTADA (con registros) */}
+          {esSemanaPasada && tieneRegistros && (
+            <span className="text-xs bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 px-2 py-0.5 rounded-full font-bold">
+              ✅ DICTADA
+            </span>
+          )}
+
+          {/* 📭 PASADA (sin registros) */}
+          {esSemanaPasada && !tieneRegistros && (
+            <span className="text-xs bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300 px-2 py-0.5 rounded-full font-bold">
+              📭 PASADA
             </span>
           )}
         </label>
@@ -258,58 +312,59 @@ export default function PuntosCliente({
                 key={nino.id}
                 className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 flex flex-col gap-3"
               >
-                {/* 🆕 Fila superior: Nombre, Estrellas, Botones y QR */}
+                {/* 🆕 Punto 18: Primero el nombre y luego los botones */}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-
-                  {/* Info del niño y botones de acción */}
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <BotonQR codigoSecreto={nino.codigo_secreto} nombreNino={nino.nombres} />
-                    <div>
-                      <p className="font-medium text-gray-800 dark:text-gray-100 truncate">
-                        {nino.nombres} {nino.apellidos}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {total} ⭐ esta semana
-                      </p>
-                    </div>
+                  {/* Nombre del niño */}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-gray-800 dark:text-gray-100 truncate">
+                      {nino.nombres} {nino.apellidos}
+                    </p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {total} ⭐ esta semana
+                    </p>
                   </div>
 
-                  {/* Botones de estrellas */}
-                  <div className="flex gap-2 flex-wrap">
-                    <button
-                      onClick={() => toggleEstrella(nino.id, 'asistencia')}
-                      disabled={!puedeEditar}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.asistencia
-                          ? 'bg-green-100 dark:bg-green-900/30 border-green-500 text-green-800 dark:text-green-300'
-                          : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
-                        } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
-                    >
-                      {p.asistencia ? '⭐' : '☆'} Asistencia
-                    </button>
-                    <button
-                      onClick={() => toggleEstrella(nino.id, 'comportamiento')}
-                      disabled={!puedeEditar}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.comportamiento
-                          ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500 text-blue-800 dark:text-blue-300'
-                          : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
-                        } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
-                    >
-                      {p.comportamiento ? '⭐' : '☆'} Comportamiento
-                    </button>
-                    <button
-                      onClick={() => toggleEstrella(nino.id, 'versiculo')}
-                      disabled={!puedeEditar}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.versiculo
-                          ? 'bg-purple-100 dark:bg-purple-900/30 border-purple-500 text-purple-800 dark:text-purple-300'
-                          : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
-                        } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
-                    >
-                      {p.versiculo ? '⭐' : '☆'} Versículo
-                    </button>
+                  {/* Botones de acción (Ver, Enviar, QR) */}
+                  <div className="flex gap-2 flex-wrap shrink-0">
+                    <BotonQR codigoSecreto={nino.codigo_secreto} nombreNino={nino.nombres} />
                   </div>
                 </div>
 
-                {/* 🆕 Fila inferior: Observación */}
+                {/* Botones de estrellas */}
+                <div className="flex gap-2 flex-wrap">
+                  <button
+                    onClick={() => toggleEstrella(nino.id, 'asistencia')}
+                    disabled={!puedeEditar}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.asistencia
+                      ? 'bg-green-100 dark:bg-green-900/30 border-green-500 text-green-800 dark:text-green-300'
+                      : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+                      } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
+                  >
+                    {p.asistencia ? '⭐' : '☆'} Asistencia
+                  </button>
+                  <button
+                    onClick={() => toggleEstrella(nino.id, 'comportamiento')}
+                    disabled={!puedeEditar}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.comportamiento
+                      ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500 text-blue-800 dark:text-blue-300'
+                      : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+                      } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
+                  >
+                    {p.comportamiento ? '⭐' : '☆'} Comportamiento
+                  </button>
+                  <button
+                    onClick={() => toggleEstrella(nino.id, 'versiculo')}
+                    disabled={!puedeEditar}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium border-2 transition ${p.versiculo
+                      ? 'bg-purple-100 dark:bg-purple-900/30 border-purple-500 text-purple-800 dark:text-purple-300'
+                      : 'bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400'
+                      } ${!puedeEditar ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80'}`}
+                  >
+                    {p.versiculo ? '⭐' : '☆'} Versículo
+                  </button>
+                </div>
+
+                {/* Observación */}
                 <div className="w-full">
                   <input
                     type="text"

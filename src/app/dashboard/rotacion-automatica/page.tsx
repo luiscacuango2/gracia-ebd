@@ -14,19 +14,16 @@ export default async function RotacionAutomaticaPage() {
 
   if (yo?.rol !== 'admin') redirect('/dashboard')
 
-  const hoy = new Date().toISOString().split('T')[0]
+  // Fecha local en formato YYYY-MM-DD (sin desfase UTC)
+  const ahora = new Date()
+  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`
 
-  // Semanas futuras (para el listado principal)
+  // 🆕 Traemos TODAS las semanas (el filtrado futuras/pasadas/todas
+  //    se hace en el cliente según el botón seleccionado)
   const { data: semanas } = await supabase
     .from('semanas')
     .select('*')
-    .gte('fecha', hoy)
     .order('fecha', { ascending: true })
-
-  // Todas las semanas (para los conteos)
-  const { data: todasSemanas } = await supabase
-    .from('semanas')
-    .select('id, fecha')
 
   const { data: asignaciones } = await supabase
     .from('asignaciones')
@@ -51,7 +48,7 @@ export default async function RotacionAutomaticaPage() {
   const mapaAsignaciones = new Map(
     (asignaciones ?? []).map((a) => [a.semana_id, a])
   )
-  const mapaSemanas = new Map((todasSemanas ?? []).map((s) => [s.id, s.fecha]))
+  const mapaSemanas = new Map((semanas ?? []).map((s) => [s.id, s.fecha]))
 
   const filtroGrupo = (nombre: string) => {
     const grupoId = grupos?.find((g) => g.nombre === nombre)?.id
@@ -68,7 +65,7 @@ export default async function RotacionAutomaticaPage() {
     ninos: filtroGrupo('ninos'),
   }
 
-  // 🆕 Contar asignaciones por periodo (pasadas, futuras, todas)
+  // Contar asignaciones por periodo (pasadas, futuras, todas)
   const contarPorPeriodo = (periodo: 'pasadas' | 'futuras' | 'todas') => {
     const conteo = {
       principales: new Map<string, number>(),
@@ -80,7 +77,6 @@ export default async function RotacionAutomaticaPage() {
       const fecha = mapaSemanas.get(a.semana_id)
       if (!fecha) return
 
-      // Filtrar por periodo
       const esPasada = fecha < hoy
       const esFutura = fecha >= hoy
 
@@ -111,7 +107,6 @@ export default async function RotacionAutomaticaPage() {
   const conteoFuturas = contarPorPeriodo('futuras')
   const conteoTodas = contarPorPeriodo('todas')
 
-  // Función para mapear grupo con sus 3 conteos
   const mapearGrupo = (grupo: any[]) =>
     grupo.map((m: any) => ({
       id: m.id,
@@ -144,6 +139,7 @@ export default async function RotacionAutomaticaPage() {
 
   return (
     <RotacionCliente
+      hoy={hoy}
       semanas={(semanas ?? []).map((s) => ({
         id: s.id,
         fecha: s.fecha,

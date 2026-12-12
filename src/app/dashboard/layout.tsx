@@ -59,23 +59,27 @@ export default function DashboardLayout({
 
   const esAdmin = maestro?.rol === 'admin'
 
+  // 🆕 Punto 22 y 23: Cambio de nombres y orden
   const links = [
     { href: '/dashboard', label: 'Inicio', icon: '🏠', exact: true },
-    { href: '/dashboard/semanas', label: 'Semanas', icon: '📅' },
-    { href: '/dashboard/puntos', label: 'Puntos Niños', icon: '⭐' }, 
+    { href: '/dashboard/semanas', label: 'Clase', icon: '📅' }, // 🆕 Antes "Semanas"
+    { href: '/dashboard/puntos', label: 'Estrellas', icon: '⭐' }, // 🆕 Antes "Puntos Niños"
     { href: '/dashboard/cartelera', label: 'Cartelera General', icon: '🏆' },
-    { href: '/dashboard/reportes', label: 'Reportes', icon: '📊' }, 
+    // 🆕 Punto 24: Se quitó 'Reportes' de aquí
   ]
 
+  // 🆕 Punto 24: Reportes se mueve al final del menú de administración
   const adminLinks = [
-    { href: '/dashboard/ninos', label: 'Niños', icon: '👶' }, // niños
-    { href: '/dashboard/premios', label: 'Premios', icon: '🎁' },  // premios
+    { href: '/dashboard/ninos', label: 'Niños', icon: '👶' },
+    { href: '/dashboard/premios', label: 'Premios', icon: '🎁' },
     { href: '/dashboard/maestros', label: 'Maestros', icon: '🧑‍' },
     { href: '/dashboard/grupos', label: 'Grupos de maestros', icon: '👥' },
     { href: '/dashboard/restricciones', label: 'Restricciones y ausencias', icon: '🚫' },
     { href: '/dashboard/rotacion-automatica', label: 'Rotación automática', icon: '🎲' },
     { href: '/dashboard/rotaciones', label: 'Historial de cambios', icon: '🔄' },
+    { href: '/dashboard/reportes', label: 'Reportes', icon: '📊' }, // 🆕 Movido aquí
   ]
+
   const esActivo = (href: string, exact = false) => {
     if (exact) return pathname === href
     return pathname.startsWith(href)

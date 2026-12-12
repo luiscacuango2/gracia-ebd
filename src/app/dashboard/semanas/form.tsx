@@ -58,7 +58,7 @@ export default function SemanaForm({ semana }: { semana?: Semana }) {
 
     if (error) {
       if (error.code === '23505') {
-        setMensaje('⚠️ Ya existe una semana con esa fecha.')
+        setMensaje('⚠️ Ya existe una clase con esa fecha.')
       } else {
         setMensaje('❌ Error: ' + error.message)
       }
@@ -70,13 +70,24 @@ export default function SemanaForm({ semana }: { semana?: Semana }) {
   }
 
   const handleDelete = async () => {
-    if (!esEdicion) return
-    if (!confirm('¿Eliminar esta semana? Se eliminarán también sus asignaciones.')) return
+    console.log('Click en eliminar')
+    if (!semana?.id) {
+      alert('No se encontró el ID de la semana')
+      return
+    }
+
+    if (!confirm('¿Eliminar esta clase? Se eliminarán también sus asignaciones y puntos.')) {
+      return
+    }
+
     setCargando(true)
+    setMensaje('')
+
     const supabase = createClient()
-    const { error } = await supabase.from('semanas').delete().eq('id', semana!.id)
+    const { error } = await supabase.from('semanas').delete().eq('id', semana.id)
+
     if (error) {
-      setMensaje('❌ Error: ' + error.message)
+      setMensaje('❌ Error al eliminar: ' + error.message)
       setCargando(false)
     } else {
       router.push('/dashboard/semanas')
@@ -156,7 +167,7 @@ export default function SemanaForm({ semana }: { semana?: Semana }) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Manualidad
+          Manualidad niños grandes {/* 🆕 Texto cambiado */}
         </label>
         <textarea
           name="manualidad"
@@ -191,14 +202,24 @@ export default function SemanaForm({ semana }: { semana?: Semana }) {
         <p className="text-sm text-center text-gray-700 dark:text-gray-300">{mensaje}</p>
       )}
 
-      <div className="flex gap-3 pt-4">
+      <div className="flex gap-3 pt-4 flex-wrap">
         <button
           type="submit"
           disabled={cargando}
           className="px-6 py-2 rounded-lg text-white font-medium disabled:opacity-50"
           style={{ backgroundColor: '#E31E24' }}
         >
-          {cargando ? 'Guardando...' : esEdicion ? 'Guardar cambios' : 'Crear semana'}
+          {cargando ? 'Guardando...' : esEdicion ? 'Guardar cambios' : 'Crear clase'}
+        </button>
+
+        {/* 🆕 Botón de Cancelar/Volver */}
+        <button
+          type="button"
+          onClick={() => router.push('/dashboard/semanas')}
+          disabled={cargando}
+          className="px-6 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
+        >
+          Cancelar
         </button>
 
         {esEdicion && (

@@ -77,6 +77,10 @@ export default async function SemanasPage({
   const proximas = semanas?.filter((s) => s.fecha >= hoy) ?? []
   const pasadas = semanas?.filter((s) => s.fecha < hoy) ?? []
 
+  // 🆕 Calcular la fecha de la próxima clase (la más cercana en el futuro)
+  const proximaClase = proximas.length > 0 ? proximas[proximas.length - 1] : null
+  const fechaProximaClase = proximaClase ? proximaClase.fecha : null
+
   const mostrarFuturas = filtro === 'todas' || filtro === 'futuras'
   const mostrarPasadas = filtro === 'todas' || filtro === 'pasadas'
 
@@ -87,7 +91,7 @@ export default async function SemanasPage({
         <div className="flex justify-between items-center gap-2 flex-wrap">
           <div className="flex items-center gap-2">
             <h1 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-100">
-              Semanas
+              📚 Administrar Clases
             </h1>
             <span className="text-xs text-gray-500 dark:text-gray-400">
               ({semanas?.length ?? 0})
@@ -107,7 +111,7 @@ export default async function SemanasPage({
                   className="px-3 py-1.5 rounded-lg text-white font-medium hover:opacity-90 text-xs"
                   style={{ backgroundColor: '#E31E24' }}
                 >
-                  + Nueva semana
+                  + Nueva clase
                 </Link>
               </>
             )}
@@ -162,7 +166,7 @@ export default async function SemanasPage({
           {mostrarFuturas && proximas.length > 0 && (
             <div>
               <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                📅 Próximas semanas
+                📅 Próximas clases
               </h2>
               <div className="grid gap-4">
                 {proximas.reverse().map((s) => (
@@ -176,6 +180,7 @@ export default async function SemanasPage({
                     maestrosPrincipales={maestrosPrincipales}
                     maestrosAyudantes={maestrosAyudantes}
                     maestrosNinos={maestrosNinos}
+                    fechaProximaClase={fechaProximaClase} // 🆕
                   />
                 ))}
               </div>
@@ -185,7 +190,7 @@ export default async function SemanasPage({
           {mostrarPasadas && pasadas.length > 0 && (
             <div>
               <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                📖 Semanas pasadas
+                📖 Clases pasadas
               </h2>
               <div className="grid gap-4">
                 {pasadas.map((s) => (
@@ -200,6 +205,7 @@ export default async function SemanasPage({
                     maestrosAyudantes={maestrosAyudantes}
                     maestrosNinos={maestrosNinos}
                     pasada
+                    fechaProximaClase={fechaProximaClase} // 🆕
                   />
                 ))}
               </div>
@@ -234,6 +240,7 @@ function SemanaCard({
   maestrosAyudantes,
   maestrosNinos,
   pasada = false,
+  fechaProximaClase = null,
 }: {
   semana: any
   asignacion: any
@@ -244,6 +251,7 @@ function SemanaCard({
   maestrosAyudantes: { id: string; nombres: string; apellidos: string; activo: boolean }[]
   maestrosNinos: { id: string; nombres: string; apellidos: string; activo: boolean }[]
   pasada?: boolean
+  fechaProximaClase?: string | null
 }) {
   const fecha = new Date(semana.fecha + 'T12:00:00')
   const fechaFormateada = fecha.toLocaleDateString('es-ES', {
@@ -253,10 +261,27 @@ function SemanaCard({
     day: 'numeric',
   })
 
-  const hoy = new Date().toISOString().split('T')[0]
-  const esFutura = semana.fecha >= hoy
+  const hoy = new Date()
+  hoy.setHours(0, 0, 0, 0)
+  const fechaSemana = new Date(semana.fecha + 'T12:00:00')
+  fechaSemana.setHours(0, 0, 0, 0)
+
+  // 🆕 La semana vigente va de domingo a sábado
+  const esSemanaActual = (() => {
+    const diff = fechaSemana.getTime() - hoy.getTime()
+    const diffDias = diff / (1000 * 3600 * 24)
+    return diffDias >= -6 && diffDias <= 0
+  })()
+
+  // 🆕 Considerar como "futura" si es la próxima clase o posterior
+  const esFutura = fechaProximaClase
+    ? semana.fecha >= fechaProximaClase
+    : semana.fecha >= hoy.toISOString().split('T')[0]
+
+  const esPasada = !esFutura && !esSemanaActual
 
   const esPrincipal = asignacion?.maestro_principal_id === miId
+  const esAsignado = esPrincipal || asignacion?.maestro_ayudante_id === miId || asignacion?.maestro_ninos_id === miId
   const puedeEditar = esAdmin || (esPrincipal && esFutura)
 
   const maestro = (id: string | null | undefined) => {
@@ -270,10 +295,14 @@ function SemanaCard({
 
   const tieneAsignaciones = principal || ayudante || ninos
 
+  // 🆕 Mostrar botones de WhatsApp solo si es la próxima clase y es admin o asignado
+  const esProximaClase = fechaProximaClase ? semana.fecha === fechaProximaClase : false
+  const mostrarBotonWhatsApp = (esAdmin || esAsignado) && esProximaClase
+
   return (
     <div
       className={`bg-white dark:bg-gray-800 rounded-lg shadow p-4 sm:p-6 border-l-4 ${
-        pasada ? 'opacity-90' : ''
+        esPasada ? 'opacity-90' : ''
       }`}
       style={{ borderColor: '#E31E24' }}
     >
@@ -314,40 +343,7 @@ function SemanaCard({
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm mt-4">
-        <div>
-          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
-            Versículos de estudio
-          </p>
-          <p className="text-gray-700 dark:text-gray-300">{semana.pasaje_biblico || '—'}</p>
-        </div>
-        <div>
-          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
-            Versículo para memorizar
-          </p>
-          <p className="text-gray-700 dark:text-gray-300">{semana.versiculo_memorizar || '—'}</p>
-        </div>
-        <div>
-          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
-            Manualidad
-          </p>
-          <p className="text-gray-700 dark:text-gray-300">{semana.manualidad || '—'}</p>
-        </div>
-      </div>
-
-      <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-        <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-3">
-          <p className="text-xs uppercase text-yellow-700 dark:text-yellow-400 font-medium mb-1">
-            🧒 Actividad para niños pequeños
-          </p>
-          <p className="text-gray-700 dark:text-gray-300 text-sm">
-            {semana.actividad_ninos || (
-              <span className="text-gray-400 italic text-xs">Sin registrar</span>
-            )}
-          </p>
-        </div>
-      </div>
-
+      {/* BLOQUE DE MAESTROS DEBAJO DEL TEMA */}
       <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
         {tieneAsignaciones ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
@@ -372,7 +368,7 @@ function SemanaCard({
             <div className="flex items-start gap-2">
               <span className="text-base">🧒</span>
               <div className="min-w-0">
-                <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium">Niños</p>
+                <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium">Niños pequeños</p>
                 <p className="text-gray-700 dark:text-gray-300 font-medium truncate">
                   {ninos ? `${ninos.nombres} ${ninos.apellidos}` : 'Sin asignar'}
                 </p>
@@ -401,49 +397,91 @@ function SemanaCard({
           />
         </div>
       )}
+      <hr className="my-4 border-t border-gray-200 dark:border-gray-700" />
 
-      {esAdmin && (
-        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700 flex flex-wrap gap-2">
-          <BotonEnviarMaestro
-            semanaId={semana.id}
-            semanaTema={semana.tema}
-            semanaFecha={semana.fecha}
-            tokenActual={semana.token_publico}
+      {/* CONTENIDO EN 2 COLUMNAS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm mt-4">
+        <div>
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
+            Versículos de estudio
+          </p>
+          <p className="text-gray-700 dark:text-gray-300">{semana.pasaje_biblico || '—'}</p>
+        </div>
+        <div>
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
+            Versículo para memorizar
+          </p>
+          <p className="text-gray-700 dark:text-gray-300">{semana.versiculo_memorizar || '—'}</p>
+        </div>
+        <div>
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
+            Manualidad niños grandes
+          </p>
+          <p className="text-gray-700 dark:text-gray-300">{semana.manualidad || '—'}</p>
+        </div>
+        <div>
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-1">
+            Actividad para niños pequeños
+          </p>
+          <p className="text-gray-700 dark:text-gray-300">
+            {semana.actividad_ninos || (
+              <span className="text-gray-400 italic text-xs">Sin registrar</span>
+            )}
+          </p>
+        </div>
+      </div>
+
+      {/* MENSAJES PARA COMPARTIR POR WHATSAPP (solo en la próxima clase) */}
+      {mostrarBotonWhatsApp && (
+        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-2">
+            Mensajes para compartir por WhatsApp
+          </p>
+          <BotonWhatsApp
+            semana={{
+              fecha: semana.fecha,
+              tema: semana.tema,
+              pasaje_biblico: semana.pasaje_biblico,
+              versiculo_memorizar: semana.versiculo_memorizar,
+              manualidad: semana.manualidad,
+              actividad_ninos: semana.actividad_ninos,
+            }}
             esAdmin={esAdmin}
-            tienePrincipal={!!asignacion?.maestro_principal_id}
-            tieneNinos={!!asignacion?.maestro_ninos_id}
-          />
-          <BotonEnviarRecordatorios
-            semanaId={semana.id}
-            semanaTema={semana.tema}
-            semanaFecha={semana.fecha}
-            tienePrincipal={!!asignacion?.maestro_principal_id}
-            tieneNinos={!!asignacion?.maestro_ninos_id}
+            asignacion={{
+              principal: principal ? { nombres: principal.nombres, apellidos: principal.apellidos } : null,
+              ayudante: ayudante ? { nombres: ayudante.nombres, apellidos: ayudante.apellidos } : null,
+              ninos: ninos ? { nombres: ninos.nombres, apellidos: ninos.apellidos } : null,
+            }}
           />
         </div>
       )}
 
-      <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
-        <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-2">
-          Mensajes para compartir
-        </p>
-        <BotonWhatsApp
-          semana={{
-            fecha: semana.fecha,
-            tema: semana.tema,
-            pasaje_biblico: semana.pasaje_biblico,
-            versiculo_memorizar: semana.versiculo_memorizar,
-            manualidad: semana.manualidad,
-            actividad_ninos: semana.actividad_ninos,
-          }}
-          esAdmin={esAdmin}
-          asignacion={{
-            principal: principal ? { nombres: principal.nombres, apellidos: principal.apellidos } : null,
-            ayudante: ayudante ? { nombres: ayudante.nombres, apellidos: ayudante.apellidos } : null,
-            ninos: ninos ? { nombres: ninos.nombres, apellidos: ninos.apellidos } : null,
-          }}
-        />
-      </div>
+      {/* ACCIONES ESPECIALES (solo admin) */}
+      {esAdmin && (
+        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+          <p className="text-xs uppercase text-gray-400 dark:text-gray-500 font-medium mb-2">
+            Acciones Especiales
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <BotonEnviarMaestro
+              semanaId={semana.id}
+              semanaTema={semana.tema}
+              semanaFecha={semana.fecha}
+              tokenActual={semana.token_publico}
+              esAdmin={esAdmin}
+              tienePrincipal={!!asignacion?.maestro_principal_id}
+              tieneNinos={!!asignacion?.maestro_ninos_id}
+            />
+            <BotonEnviarRecordatorios
+              semanaId={semana.id}
+              semanaTema={semana.tema}
+              semanaFecha={semana.fecha}
+              tienePrincipal={!!asignacion?.maestro_principal_id}
+              tieneNinos={!!asignacion?.maestro_ninos_id}
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

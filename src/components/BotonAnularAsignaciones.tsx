@@ -201,7 +201,7 @@ export default function BotonAnularAsignaciones() {
                           className="w-4 h-4"
                         />
                         <span className="text-sm text-gray-800 dark:text-gray-200">
-                          🧒 Maestro de niños
+                          🧒 Maestro de niños pequeños
                         </span>
                       </label>
                     </div>

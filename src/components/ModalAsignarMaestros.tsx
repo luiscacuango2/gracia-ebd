@@ -385,7 +385,7 @@ export default function ModalAsignarMaestros({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              🧒 Maestro de niños
+              🧒 Maestro de niños pequeños
             </label>
             {maestrosNinos.length === 0 ? (
               <p className="text-xs text-gray-500 dark:text-gray-400 italic bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded border dark:border-gray-600">
@@ -438,7 +438,7 @@ export default function ModalAsignarMaestros({
             >
               <label className="block text-sm font-medium mb-2 text-gray-800 dark:text-gray-200">
                 📝 Motivo del cambio{' '}
-                {hayCambios ? <span className="text-red-600 dark:text-red-400">(obligatorio)</span> : '(opcional)'}
+                {hayCambios ? <span className="text-red-600 dark:text-red-400">(obligatorio)</span> : ''}
               </label>
               <textarea
                 value={comentario}
@@ -455,7 +455,7 @@ export default function ModalAsignarMaestros({
               )}
               {!hayCambios && (
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Puedes dejar una nota aunque no haya cambios (quedará registrada en el historial).
+                  Puedes dejar una nota (quedará registrada en el historial).
                 </p>
               )}
             </div>

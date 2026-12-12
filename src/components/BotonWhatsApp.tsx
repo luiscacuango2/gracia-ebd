@@ -32,6 +32,7 @@ export default function BotonWhatsApp({
   esAdmin: boolean
   asignacion: Asignacion
 }) {
+  // 🆕 Estado para controlar la vista previa por cada mensaje
   const [previewActivo, setPreviewActivo] = useState<string | null>(null)
 
   const { saludo, despedida } = obtenerSaludoEcuador()
@@ -71,12 +72,12 @@ export default function BotonWhatsApp({
       lineas.push('')
     }
     if (semana.manualidad) {
-      lineas.push('*Manualidad:*')
+      lineas.push('*Manualidad niños grandes:*')
       lineas.push(semana.manualidad)
       lineas.push('')
     }
     if (semana.actividad_ninos) {
-      lineas.push('*Actividad para niños:*')
+      lineas.push('*Actividad para niños pequeños:*')
       lineas.push(semana.actividad_ninos)
     }
     return lineas.join('\n').trim()
@@ -124,17 +125,17 @@ export default function BotonWhatsApp({
 
   const mensajes = {
     ninos: {
-      titulo: '👶 Padres de niños',
+      titulo: '👶 Versículo para memorizar (WhatsApp de Niños)',
       texto: mensajeNinos(),
       color: '#3B82F6',
     },
     maestros: {
-      titulo: '🧑‍🏫 Maestros',
+      titulo: '🧑‍🏫 Elaboración de la clase (WhatsApp de Maestros)',
       texto: mensajeMaestros(),
       color: '#25D366',
     },
     confirmacion: {
-      titulo: '📢 Confirmación (admin)',
+      titulo: '📢 Petición de Confirmación (WhatsApp de Maestros)',
       texto: mensajeConfirmacion(),
       color: '#E31E24',
     },
@@ -151,16 +152,27 @@ export default function BotonWhatsApp({
 
   return (
     <div>
-      <div className="space-y-2">
+      <div className="space-y-3">
         {tiposDisponibles.map((tipo) => {
           const m = mensajes[tipo]
+          const estaAbierto = previewActivo === tipo
+
           return (
-            <div key={tipo} className="p-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
-              <div className="flex items-center gap-2 flex-wrap">
+            <div key={tipo} className="bg-gray-50 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600">
+              {/* Fila con título y botones */}
+              <div className="flex items-center gap-2 flex-wrap p-2">
                 <span className="text-xs font-medium text-gray-600 dark:text-gray-300 flex-1 min-w-0">
                   {m.titulo}
                 </span>
                 <div className="flex gap-1 shrink-0">
+                  {/* 🆕 Botón para alternar vista previa (👁 / ✕) */}
+                  <button
+                    onClick={() => setPreviewActivo(estaAbierto ? null : tipo)}
+                    className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs font-medium hover:bg-white dark:hover:bg-gray-600 bg-white dark:bg-gray-800 transition-colors"
+                    title={estaAbierto ? 'Ocultar vista previa' : 'Ver vista previa'}
+                  >
+                    {estaAbierto ? '✕ Cerrar' : '👁 Ver'}
+                  </button>
                   <button
                     onClick={() => compartir(m.texto)}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-white text-xs font-medium hover:opacity-90"
@@ -168,31 +180,24 @@ export default function BotonWhatsApp({
                   >
                     📱 Enviar
                   </button>
-                  <button
-                    onClick={() =>
-                      setPreviewActivo(previewActivo === tipo ? null : tipo)
-                    }
-                    className="px-3 py-1.5 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 text-xs font-medium hover:bg-white dark:hover:bg-gray-600 bg-white dark:bg-gray-800"
-                  >
-                    {previewActivo === tipo ? '✕' : '👁'}
-                  </button>
                 </div>
               </div>
+
+              {/* 🆕 Vista previa justo debajo de cada opción */}
+              {estaAbierto && (
+                <div className="px-3 pb-3 pt-1 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-600">
+                  <p className="text-[10px] text-gray-400 dark:text-gray-500 mb-1 font-medium uppercase">
+                    Vista previa:
+                  </p>
+                  <pre className="text-xs text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-sans max-h-48 overflow-y-auto">
+                    {m.texto}
+                  </pre>
+                </div>
+              )}
             </div>
           )
         })}
       </div>
-
-      {previewActivo && (
-        <div className="mt-3 p-4 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg overflow-x-auto">
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium uppercase">
-            Vista previa:
-          </p>
-          <pre className="text-xs sm:text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap font-sans">
-            {mensajes[previewActivo as keyof typeof mensajes].texto}
-          </pre>
-        </div>
-      )}
     </div>
   )
 }

@@ -29,27 +29,24 @@ export default async function PuntosPage({
     .select('id, fecha, tema')
     .order('fecha', { ascending: false })
 
-  // Lógica para seleccionar la semana actual o la más cercana
+  // 🆕 Lógica para seleccionar la semana actual (vigente)
   let semanaSeleccionada = semanaId
 
   if (!semanaSeleccionada && semanas && semanas.length > 0) {
     const hoy = new Date()
-    hoy.setHours(0, 0, 0, 0) // Normalizar la hora
+    hoy.setHours(0, 0, 0, 0)
 
-    // Buscamos la primera semana cuya fecha sea mayor o igual a hoy
-    // (Como las semanas vienen ordenadas de más reciente a más antigua,
-    // las recorremos de atrás hacia adelante para encontrar la más cercana futura)
-    const semanasOrdenadas = [...semanas].sort(
-      (a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime()
-    )
+    // Buscar la semana que esté activa (entre el domingo y el sábado)
+    const semanaActual = semanas.find((s) => {
+      const fechaSemana = new Date(s.fecha + 'T12:00:00')
+      fechaSemana.setHours(0, 0, 0, 0)
+      const diff = hoy.getTime() - fechaSemana.getTime()
+      const diffDias = diff / (1000 * 3600 * 24)
+      return diffDias >= 0 && diffDias < 7
+    })
 
-    const proximaSemana = semanasOrdenadas.find(
-      (s) => new Date(s.fecha + 'T12:00:00').getTime() >= hoy.getTime()
-    )
-
-    // Si hay una semana futura (o de hoy), la usamos.
-    // Si no, usamos la más reciente (última que pasó).
-    semanaSeleccionada = proximaSemana?.id || semanasOrdenadas[semanasOrdenadas.length - 1]?.id
+    // Si no hay semana activa, tomar la más cercana en el futuro
+    semanaSeleccionada = semanaActual?.id || semanas[0]?.id
   }
 
   // Cargar niños activos

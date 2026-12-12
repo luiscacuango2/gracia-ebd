@@ -74,7 +74,7 @@ export default function ImprimirQR({ ninos }: { ninos: Nino[] }) {
           Gracia Iglesia Cristiana
         </h1>
         <p className="text-lg text-gray-600 dark:text-gray-400 font-medium mt-1">
-          Puntos - Escuela Bíblica Dominical
+          Estrellas Niños
         </p>
       </div>
 
@@ -92,7 +92,7 @@ export default function ImprimirQR({ ninos }: { ninos: Nino[] }) {
               href="/dashboard/puntos"
               className="px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors text-sm font-medium"
             >
-              ← Volver a Puntos
+              ← Volver
             </Link>
             <button
               onClick={imprimir}
@@ -128,15 +128,15 @@ export default function ImprimirQR({ ninos }: { ninos: Nino[] }) {
       {/* 🆕 URL del sitio web */}
       <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
         <p className="text-sm text-gray-600 dark:text-gray-400">
-          🌐 Visita la página web para ver los puntos:
+          🌐 Visita la página web para ver las estrellas:
         </p>
         <a
-          href="https://gracia-iglesia-cristiana.vercel.app/puntos"
+          href="/puntos"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 dark:text-blue-400 font-semibold hover:underline break-all"
+          className="inline-block mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors text-sm font-medium"
         >
-          https://gracia-iglesia-cristiana.vercel.app/puntos
+          🏆 Ir a la Cartelera Pública
         </a>
       </div>
 

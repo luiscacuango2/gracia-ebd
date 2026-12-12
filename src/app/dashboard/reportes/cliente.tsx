@@ -139,7 +139,7 @@ export default function ReportesCliente({
         'Tema',
         'Versículos de estudio',
         'Versículo para memorizar',
-        'Manualidad',
+        'Manualidad de niños grandes',
         'Actividad de niños pequeños',
         'Maestro principal',
         'Maestro ayudante',
@@ -253,12 +253,6 @@ export default function ReportesCliente({
                 : `Tus clases, ${nombreUsuario}`}
             </p>
           </div>
-          <Link
-            href="/dashboard/semanas"
-            className="text-red-600 dark:text-red-400 hover:underline text-sm"
-          >
-            ← Volver a semanas
-          </Link>
         </div>
       </div>
 
@@ -398,7 +392,7 @@ export default function ReportesCliente({
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Tema</th>
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Versículos de estudio</th>
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Versículo para memorizar</th>
-                    <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Manualidad</th>
+                    <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Manualidad de niños grandes</th>
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Actividad de niños pequeños</th>
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">🧑‍🏫 Maestro principal</th>
                     <th className="text-left px-3 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300">🤝 Maestro ayudante</th>
@@ -419,13 +413,13 @@ export default function ReportesCliente({
                         {s.actividad_ninos || <span className="text-gray-400 italic">—</span>}
                       </td>
                       <td className="px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
-                        <span className="font-semibold">🧑‍🏫Principal:</span>{s.principal}
+                        <span className="font-semibold"></span>{s.principal}
                       </td>
                       <td className="px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
-                        <span className="font-semibold">🤝Ayudante:</span>{s.ayudante}
+                        <span className="font-semibold"></span>{s.ayudante}
                       </td>
                       <td className="px-3 py-2 text-sm text-gray-700 dark:text-gray-300">
-                        <span className="font-semibold">🧒Niños:</span>{s.ninos}
+                        <span className="font-semibold"></span>{s.ninos}
                       </td>
                     </tr>
                   ))}
@@ -443,7 +437,7 @@ export default function ReportesCliente({
                   <div className="mt-3 space-y-1.5 text-sm text-gray-700 dark:text-gray-300">
                     <p><span className="font-semibold text-gray-800 dark:text-gray-200">Versículos de estudio: </span>{s.pasaje_biblico || '—'}</p>
                     <p><span className="font-semibold text-gray-800 dark:text-gray-200">Versículo para memorizar: </span>{s.versiculo_memorizar || '—'}</p>
-                    <p><span className="font-semibold text-gray-800 dark:text-gray-200">Manualidad: </span>{s.manualidad || '—'}</p>
+                    <p><span className="font-semibold text-gray-800 dark:text-gray-200">Manualidad de niños grandes: </span>{s.manualidad || '—'}</p>
                     <p><span className="font-semibold text-gray-800 dark:text-gray-200">Actividad de niños pequeños: </span>{s.actividad_ninos || '—'}</p>
                     <p><span className="font-semibold text-gray-800 dark:text-gray-200">🧑‍🏫 Maestro principal: </span>{s.principal}</p>
                     <p><span className="font-semibold text-gray-800 dark:text-gray-200">🤝 Maestro ayudante: </span>{s.ayudante}</p>

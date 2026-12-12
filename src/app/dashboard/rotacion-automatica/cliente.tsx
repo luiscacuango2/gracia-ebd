@@ -33,10 +33,12 @@ type Semana = {
 type PeriodoConteo = 'todas' | 'pasadas' | 'futuras'
 
 export default function RotacionCliente({
+  hoy,
   semanas,
   todosMaestros,
   gruposInfo,
 }: {
+  hoy: string
   semanas: Semana[]
   todosMaestros: MaestroSimple[]
   gruposInfo: {
@@ -72,16 +74,43 @@ export default function RotacionCliente({
     return m ? `${m.nombres} ${m.apellidos}` : null
   }
 
-  const sinTema = semanas.filter(
+  // 🆕 Filtrado y orden dinámico del listado de semanas según el botón activo
+  const semanasFiltradas = (() => {
+    if (periodoConteo === 'futuras') {
+      // Futuras: ascendente (la más próxima primero)
+      return semanas
+        .filter((s) => s.fecha >= hoy)
+        .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    }
+    if (periodoConteo === 'pasadas') {
+      // Pasadas: descendente (la más reciente primero)
+      return semanas
+        .filter((s) => s.fecha < hoy)
+        .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    }
+    // Todas: futuras ascendentes primero, luego pasadas descendentes
+    const futuras = semanas
+      .filter((s) => s.fecha >= hoy)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha))
+    const pasadas = semanas
+      .filter((s) => s.fecha < hoy)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))
+    return [...futuras, ...pasadas]
+  })()
+
+  // 🆕 Las semanas "futuras" siguen siendo las que usa la rotación
+  const semanasFuturas = semanas.filter((s) => s.fecha >= hoy)
+
+  const sinTema = semanasFuturas.filter(
     (s) => !s.tema?.trim() || s.tema === 'Por definir'
   )
-  const sinAsignar = semanas.filter(
+  const sinAsignar = semanasFuturas.filter(
     (s) =>
       !s.asignacion?.maestro_principal_id ||
       !s.asignacion?.maestro_ayudante_id ||
       !s.asignacion?.maestro_ninos_id
   )
-  const completas = semanas.filter(
+  const completas = semanasFuturas.filter(
     (s) =>
       s.asignacion?.maestro_principal_id &&
       s.asignacion?.maestro_ayudante_id &&
@@ -169,14 +198,6 @@ export default function RotacionCliente({
 
   return (
     <div>
-      <div className="mb-6">
-        <Link
-          href="/dashboard/semanas"
-          className="text-red-600 dark:text-red-400 hover:underline text-sm"
-        >
-          ← Volver a semanas
-        </Link>
-      </div>
 
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
         <div>
@@ -184,12 +205,12 @@ export default function RotacionCliente({
             🎲 Rotación automática
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm sm:text-base">
-            Asigna maestros de forma equilibrada a las semanas futuras.
+            Asigna maestros de forma equilibrada a las clases futuras.
           </p>
         </div>
         <button
           onClick={handleAbrirConfirmacion}
-          disabled={semanas.length === 0}
+          disabled={semanasFuturas.length === 0}
           className="px-6 py-2 rounded-lg text-white font-medium disabled:opacity-50 whitespace-nowrap"
           style={{ backgroundColor: '#E31E24' }}
         >
@@ -197,12 +218,12 @@ export default function RotacionCliente({
         </button>
       </div>
 
-      {/* Estadísticas */}
+      {/* Estadísticas (siempre sobre semanas futuras) */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border-l-4" style={{ borderColor: '#E31E24' }}>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Semanas futuras</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Clases futuras</p>
           <p className="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-1">
-            {semanas.length}
+            {semanasFuturas.length}
           </p>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border-l-4" style={{ borderColor: '#E31E24' }}>
@@ -236,33 +257,30 @@ export default function RotacionCliente({
           <div className="flex gap-1 flex-wrap">
             <button
               onClick={() => setPeriodoConteo('futuras')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                periodoConteo === 'futuras'
-                  ? 'text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${periodoConteo === 'futuras'
+                ? 'text-white'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                }`}
               style={periodoConteo === 'futuras' ? { backgroundColor: '#E31E24' } : {}}
             >
               📅 Futuras
             </button>
             <button
               onClick={() => setPeriodoConteo('pasadas')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                periodoConteo === 'pasadas'
-                  ? 'text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${periodoConteo === 'pasadas'
+                ? 'text-white'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                }`}
               style={periodoConteo === 'pasadas' ? { backgroundColor: '#E31E24' } : {}}
             >
               📖 Pasadas
             </button>
             <button
               onClick={() => setPeriodoConteo('todas')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
-                periodoConteo === 'todas'
-                  ? 'text-white'
-                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${periodoConteo === 'todas'
+                ? 'text-white'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                }`}
               style={periodoConteo === 'todas' ? { backgroundColor: '#E31E24' } : {}}
             >
               📋 Todas
@@ -301,7 +319,7 @@ export default function RotacionCliente({
         </div>
       </div>
 
-      {/* Advertencias */}
+      {/* Advertencias (solo aplican a futuras) */}
       {sinTema.length > 0 && (
         <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4 mb-6">
           <p className="text-sm text-yellow-800 dark:text-yellow-300 font-medium mb-1">
@@ -315,32 +333,40 @@ export default function RotacionCliente({
         </div>
       )}
 
-      {/* Listado de semanas */}
+      {/* Listado dinámico de semanas */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300">
-          Semanas futuras ({semanas.length})
+          {periodoConteo === 'futuras' && `Clases futuras (${semanasFiltradas.length})`}
+          {periodoConteo === 'pasadas' && `Clases pasadas (${semanasFiltradas.length})`}
+          {periodoConteo === 'todas' && `Todas las clases (${semanasFiltradas.length})`}
         </h2>
 
-        {semanas.length === 0 ? (
+        {semanasFiltradas.length === 0 ? (
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
             <p className="text-gray-500 dark:text-gray-400 mb-4">
-              No hay semanas futuras registradas.
+              {periodoConteo === 'futuras' && 'No hay clases futuras registradas.'}
+              {periodoConteo === 'pasadas' && 'No hay clases pasadas registradas.'}
+              {periodoConteo === 'todas' && 'No hay clases registradas.'}
             </p>
-            <Link
-              href="/dashboard/semanas/nueva"
-              className="inline-block px-6 py-2 rounded-lg text-white font-medium"
-              style={{ backgroundColor: '#E31E24' }}
-            >
-              Crear primera semana
-            </Link>
+            {periodoConteo !== 'pasadas' && (
+              <Link
+                href="/dashboard/semanas/nueva"
+                className="inline-block px-6 py-2 rounded-lg text-white font-medium"
+                style={{ backgroundColor: '#E31E24' }}
+              >
+                Crear primera clase
+              </Link>
+            )}
           </div>
         ) : (
-          semanas.map((s) => {
+          semanasFiltradas.map((s) => {
             const fecha = new Date(s.fecha + 'T12:00:00')
             const sinTemaSemana = !s.tema?.trim() || s.tema === 'Por definir'
             const principalId = s.asignacion?.maestro_principal_id
             const ayudanteId = s.asignacion?.maestro_ayudante_id
             const ninosId = s.asignacion?.maestro_ninos_id
+            const esPasada = s.fecha < hoy
+            const esHoy = s.fecha === hoy
 
             return (
               <div
@@ -359,21 +385,32 @@ export default function RotacionCliente({
                       })}
                     </p>
                     <h3
-                      className={`font-bold mt-1 wrap-break-word ${
-                        sinTemaSemana
-                          ? 'text-gray-400 italic'
-                          : 'text-gray-800 dark:text-gray-100'
-                      }`}
+                      className={`font-bold mt-1 wrap-break-word ${sinTemaSemana
+                        ? 'text-gray-400 italic'
+                        : 'text-gray-800 dark:text-gray-100'
+                        }`}
                     >
                       {sinTemaSemana ? '(Sin tema registrado)' : s.tema}
                     </h3>
                   </div>
-                  <Link
-                    href={`/dashboard/semanas/${s.id}`}
-                    className="text-red-600 dark:text-red-400 hover:underline text-sm font-medium whitespace-nowrap"
-                  >
-                    Editar
-                  </Link>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-xs px-2 py-0.5 rounded-full font-medium ${esHoy
+                          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300'
+                          : esPasada
+                            ? 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                            : 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
+                        }`}
+                    >
+                      {esHoy ? '🔵 Hoy' : esPasada ? '✅ Dictada' : '📅 Futura'}
+                    </span>
+                    <Link
+                      href={`/dashboard/semanas/${s.id}`}
+                      className="text-red-600 dark:text-red-400 hover:underline text-sm font-medium whitespace-nowrap"
+                    >
+                      Editar
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs mt-3 pt-3 border-t dark:border-gray-700">
@@ -407,17 +444,6 @@ export default function RotacionCliente({
                       <span className="text-gray-400 italic">Sin asignar</span>
                     )}
                   </div>
-                </div>
-
-                <div className="mt-3 pt-3 border-t dark:border-gray-700 text-xs">
-                  <p className="text-gray-400 dark:text-gray-500 uppercase font-medium mb-1">
-                    🧒 Actividad niños
-                  </p>
-                  <p className="text-gray-700 dark:text-gray-300">
-                    {s.actividad_ninos || (
-                      <span className="text-gray-400 italic">Sin registrar</span>
-                    )}
-                  </p>
                 </div>
               </div>
             )
@@ -458,8 +484,8 @@ export default function RotacionCliente({
                     </p>
                     <div className="space-y-2 text-sm text-blue-800 dark:text-blue-300">
                       <div className="flex justify-between">
-                        <span>Semanas futuras totales:</span>
-                        <strong>{semanas.length}</strong>
+                        <span>Clases futuras totales:</span>
+                        <strong>{semanasFuturas.length}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Faltan asignar maestros:</span>
@@ -539,18 +565,16 @@ export default function RotacionCliente({
               ) : (
                 <>
                   <div
-                    className={`rounded-lg p-4 border ${
-                      resultado.exito
-                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700'
-                        : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700'
-                    }`}
+                    className={`rounded-lg p-4 border ${resultado.exito
+                      ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700'
+                      : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700'
+                      }`}
                   >
                     <p
-                      className={`text-sm font-medium ${
-                        resultado.exito
-                          ? 'text-green-800 dark:text-green-300'
-                          : 'text-red-800 dark:text-red-300'
-                      }`}
+                      className={`text-sm font-medium ${resultado.exito
+                        ? 'text-green-800 dark:text-green-300'
+                        : 'text-red-800 dark:text-red-300'
+                        }`}
                     >
                       {resultado.mensaje}
                     </p>
@@ -565,11 +589,10 @@ export default function RotacionCliente({
                         {resultado.detalle.map((d, i) => (
                           <div
                             key={i}
-                            className={`rounded-lg p-3 border ${
-                              d.cambio
-                                ? 'bg-white dark:bg-gray-700 border-red-200 dark:border-red-700'
-                                : 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600'
-                            }`}
+                            className={`rounded-lg p-3 border ${d.cambio
+                              ? 'bg-white dark:bg-gray-700 border-red-200 dark:border-red-700'
+                              : 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600'
+                              }`}
                           >
                             <div className="flex justify-between items-start mb-2 gap-2">
                               <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -582,11 +605,10 @@ export default function RotacionCliente({
                                 })}
                               </p>
                               <span
-                                className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                  d.cambio
-                                    ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
-                                    : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300'
-                                }`}
+                                className={`text-xs px-2 py-0.5 rounded-full font-medium ${d.cambio
+                                  ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300'
+                                  : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300'
+                                  }`}
                               >
                                 {d.cambio ? 'Actualizada' : 'Sin cambios'}
                               </span>

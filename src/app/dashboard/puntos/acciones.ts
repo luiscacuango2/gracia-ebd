@@ -13,6 +13,7 @@ export async function guardarPuntosSemana({
     asistencia: boolean
     comportamiento: boolean
     versiculo: boolean
+    observacion?: string
   }>
 }) {
   const supabase = await createClient()
@@ -49,32 +50,77 @@ export async function guardarPuntosSemana({
     }
   }
 
-  // Preparar datos para insertar/actualizar
-  const datos = puntos.map((p: any) => ({
-    nino_id: p.nino_id,
-    semana_id: semanaId,
-    maestro_registro_id: maestro.id,
-    asistencia: p.asistencia,
-    comportamiento: p.comportamiento,
-    versiculo: p.versiculo,
-    observacion: p.observacion || null, // 🆕 Guardar observación
-    fecha_registro: new Date().toISOString(),
-  }))
+  // 🆕 Obtener los registros existentes en esta semana
+  const { data: registrosExistentes } = await supabase
+    .from('puntos_ninos')
+    .select('nino_id, asistencia, comportamiento, versiculo, observacion, maestro_registro_id')
+    .eq('semana_id', semanaId)
+
+  // Crear un mapa para comparar fácilmente
+  const mapaExistentes = new Map<string, any>()
+  registrosExistentes?.forEach((r) => {
+    mapaExistentes.set(r.nino_id, r)
+  })
+
+  // 🆕 Filtrar solo los registros que realmente cambiaron
+  const datosParaGuardar = puntos
+    .map((p) => {
+      const existente = mapaExistentes.get(p.nino_id)
+
+      // Si no existe, es un registro nuevo. Usamos el maestro actual.
+      if (!existente) {
+        return {
+          nino_id: p.nino_id,
+          semana_id: semanaId,
+          maestro_registro_id: maestro.id, // Nuevo registro = maestro actual
+          asistencia: p.asistencia,
+          comportamiento: p.comportamiento,
+          versiculo: p.versiculo,
+          observacion: p.observacion || null,
+          fecha_registro: new Date().toISOString(),
+        }
+      }
+
+      // Si existe, comparamos si los valores cambiaron
+      const cambioAsistencia = existente.asistencia !== p.asistencia
+      const cambioComportamiento = existente.comportamiento !== p.comportamiento
+      const cambioVersiculo = existente.versiculo !== p.versiculo
+      const cambioObservacion = (existente.observacion || '') !== (p.observacion || '')
+
+      // Si algo cambió, actualizamos el maestro_registro_id al maestro actual
+      if (cambioAsistencia || cambioComportamiento || cambioVersiculo || cambioObservacion) {
+        return {
+          nino_id: p.nino_id,
+          semana_id: semanaId,
+          maestro_registro_id: maestro.id, // 🆕 Solo cambia si se modificó
+          asistencia: p.asistencia,
+          comportamiento: p.comportamiento,
+          versiculo: p.versiculo,
+          observacion: p.observacion || null,
+          fecha_registro: new Date().toISOString(),
+        }
+      }
+
+      // Si no cambió nada, no lo tocamos (retornamos null para filtrar)
+      return null
+    })
+    .filter((d): d is any => d !== null)
+
+  // Si no hay nada que guardar, salimos
+  if (datosParaGuardar.length === 0) {
+    return { exito: true, mensaje: 'No hubo cambios para guardar' }
+  }
 
   // Upsert: si ya existe, lo actualiza; si no, lo inserta
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('puntos_ninos')
-    .upsert(datos, { onConflict: 'nino_id,semana_id' })
-    .select() // 🆕 Agregamos .select() para que devuelva los datos
-
-  // 🆕 AGREGAR ESTO PARA DIAGNOSTICAR
-  console.log("🎯 Upsert error:", error)
-  console.log("🎯 Upsert data:", data)
+    .upsert(datosParaGuardar, { onConflict: 'nino_id,semana_id' })
 
   if (error) {
     return { exito: false, mensaje: 'Error: ' + error.message }
   }
 
   revalidatePath('/dashboard/puntos')
-  return { exito: true, mensaje: 'Puntos guardados correctamente' }
+  revalidatePath('/puntos')
+  return { exito: true, mensaje: `Se guardaron ${datosParaGuardar.length} cambios correctamente` }
 }

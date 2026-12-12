@@ -100,6 +100,13 @@ export default function BotonEnviarRecordatorios({
                 <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">
                   📧 Enviar recordatorios
                 </h2>
+
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
+                  <p className="text-xs text-blue-800 dark:text-blue-300">
+                    Elije a quién enviar un recordatorio de servicio por correo electrónico. Cada maestro recibirá su mensaje personalizado.
+                  </p>
+                </div>
+
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 capitalize truncate">
                   {fechaFormateada}
                 </p>
@@ -107,23 +114,11 @@ export default function BotonEnviarRecordatorios({
                   {semanaTema}
                 </p>
               </div>
-              <button
-                onClick={cerrar}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 text-2xl"
-              >
-                ×
-              </button>
             </div>
 
             <div className="p-6 space-y-4">
               {!resultado ? (
                 <>
-                  <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3">
-                    <p className="text-xs text-blue-800 dark:text-blue-300">
-                      ℹ️ Elige a quién enviar el recordatorio por correo
-                      electrónico. Cada maestro recibirá su mensaje personalizado.
-                    </p>
-                  </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -131,13 +126,12 @@ export default function BotonEnviarRecordatorios({
                     </label>
                     <div className="space-y-2">
                       <label
-                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${
-                          !tienePrincipal
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${!tienePrincipal
                             ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600'
                             : destinatarios.includes('principal')
                               ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
                               : 'border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -159,13 +153,12 @@ export default function BotonEnviarRecordatorios({
                       </label>
 
                       <label
-                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${
-                          !tieneNinos
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition ${!tieneNinos
                             ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600'
                             : destinatarios.includes('ninos')
                               ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700'
                               : 'border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -223,18 +216,16 @@ export default function BotonEnviarRecordatorios({
               ) : (
                 <>
                   <div
-                    className={`rounded-lg p-4 border ${
-                      resultado.exito
+                    className={`rounded-lg p-4 border ${resultado.exito
                         ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-700'
                         : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-700'
-                    }`}
+                      }`}
                   >
                     <p
-                      className={`text-sm font-medium ${
-                        resultado.exito
+                      className={`text-sm font-medium ${resultado.exito
                           ? 'text-green-800 dark:text-green-300'
                           : 'text-red-800 dark:text-red-300'
-                      }`}
+                        }`}
                     >
                       {resultado.mensaje}
                     </p>
@@ -249,11 +240,10 @@ export default function BotonEnviarRecordatorios({
                         {resultado.resultados.map((r: any, i: number) => (
                           <div
                             key={i}
-                            className={`flex items-center gap-2 p-2 rounded-lg text-xs ${
-                              r.exito
+                            className={`flex items-center gap-2 p-2 rounded-lg text-xs ${r.exito
                                 ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300'
                                 : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-300'
-                            }`}
+                              }`}
                           >
                             <span>{r.exito ? '✅' : '❌'}</span>
                             <span className="font-medium">{r.rol}:</span>
